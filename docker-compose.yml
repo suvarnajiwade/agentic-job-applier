@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=job_bot
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5432:5432"
+
+  backend:
+    build: ./backend_django
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./backend_django:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      - DEBUG=1
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/job_bot
+    volumes:
+      - ./backend_django:/app
+      - media_data:/app/media
+
+  agent:
+    build: ./agent_fastapi
+    command: uvicorn main:app --host 0.0.0.0 --port 8001 --reload
+    volumes:
+      - ./agent_fastapi:/app
+      - media_data:/app/media
+    ports:
+      - "8001:8001"
+    environment:
+      - BACKEND_URL=http://backend:8000
+    ipc: host # Recommended for Playwright
+
+volumes:
+  postgres_data:
+  media_data:

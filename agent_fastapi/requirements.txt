@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+playwright
+requests
+python-dotenv
+langgraph
+langchain-google-genai
+langchain
+langchain-community
+selenium
+webdriver-manager
+groq
+langchain-groq

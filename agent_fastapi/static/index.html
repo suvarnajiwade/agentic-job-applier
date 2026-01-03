@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Job Agent</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass: rgba(30, 41, 59, 0.7);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1600px;
+            padding: 2rem;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.2s;
+            box-sizing: border-box;
+            /* Fix for padding increasing width */
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        #result {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(15, 23, 42, 0.3);
+            border-radius: 16px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+            display: none;
+            white-space: pre-wrap;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Beautiful Table Styles */
+        #result table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        #result th {
+            text-align: left;
+            padding: 1rem;
+            background: rgba(99, 102, 241, 0.2);
+            /* Primary color low opacity */
+            color: #e2e8f0;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #result th:last-child {
+            border-right: none;
+        }
+
+        #result td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+
+        #result td:last-child {
+            border-right: none;
+        }
+
+        #result tr:last-child td {
+            border-bottom: none;
+        }
+
+        #result tr:hover td {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        #result a {
+            color: #818cf8;
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(129, 140, 248, 0.5);
+            padding-bottom: 1px;
+            transition: all 0.2s;
+        }
+
+        #result a:hover {
+            color: #a5b4fc;
+            border-bottom-style: solid;
+        }
+
+        /* Side-by-side layout */
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            width: 100%;
+            position: relative;
+        }
+
+        /* Divider */
+        .results-grid::after {
+            content: '';
+            position: absolute;
+            top: 1rem;
+            bottom: 1rem;
+            left: 50%;
+            width: 1px;
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(-50%);
+        }
+
+        .result-column {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-column h3 {
+            text-align: center;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        @media (max-width: 1000px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-grid::after {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Job Hunter AI</h1>
+            <p class="subtitle">Automated Job Search & Analysis</p>
+
+            <form id="searchForm">
+                <div class="form-group">
+                    <label for="keywords">Job Keywords</label>
+                    <input type="text" id="keywords" placeholder="e.g. Python Developer, Data Scientist" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" placeholder="e.g. Remote, Bangalore" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="experience">Experience</label>
+                    <input type="text" id="experience" placeholder="e.g. 2 years, Fresher" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="date_limit">Date Posted</label>
+                    <select id="date_limit">
+                        <option value="any">Any time</option>
+                        <option value="24h">Last 24 Hours</option>
+                        <option value="3d">Last 3 Days</option>
+                        <option value="7d">Last 7 Days</option>
+                    </select>
+                </div>
+
+                <!-- Login handled via .env automatically -->
+
+                <button type="submit" id="submitBtn">
+                    <span>🚀 Launch Search Agent</span>
+                </button>
+            </form>
+
+            <div id="result"></div>
+        </div>
+    </div>
+
+    <!-- Marked.js for Markdown Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        let currentEasyApplyJobs = [];
+
+        document.getElementById('searchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const btn = document.getElementById('submitBtn');
+            const resultDiv = document.getElementById('result');
+            const originalBtnText = btn.innerHTML;
+
+            const data = {
+                keywords: document.getElementById('keywords').value,
+                location: document.getElementById('location').value,
+                experience: document.getElementById('experience').value,
+                date_limit: document.getElementById('date_limit').value,
+                source: "both",
+                naukri_username: document.getElementById('naukri_username') ? document.getElementById('naukri_username').value : "",
+                naukri_password: document.getElementById('naukri_password') ? document.getElementById('naukri_password').value : ""
+            };
+
+            btn.innerHTML = '<div class="loading-spinner"></div> Searching...';
+            btn.disabled = true;
+            resultDiv.style.display = 'none';
+            resultDiv.innerHTML = '';
+
+            try {
+                const response = await fetch('/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                resultDiv.style.display = 'block';
+
+                if (result.agent_response) {
+                    // Try to parse JSON from the agent response (it might be wrapped in ```json ... ```)
+                    let jsonStr = result.agent_response;
+                    if (jsonStr.includes("```json")) {
+                        jsonStr = jsonStr.split("```json")[1].split("```")[0];
+                    } else if (jsonStr.includes("```")) {
+                        jsonStr = jsonStr.split("```")[1].split("```")[0];
+                    }
+
+                    try {
+                        const parsedData = JSON.parse(jsonStr);
+                        renderTables(parsedData);
+                    } catch (e) {
+                        // Fallback if parsing fails (e.g. agent returned text)
+                        resultDiv.innerHTML = marked.parse(result.agent_response);
+                    }
+                } else {
+                    resultDiv.textContent = "Search initiated. Thread ID: " + result.thread_id;
+                }
+
+            } catch (error) {
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `<span style="color: #ef4444;">Error: ${error.message}</span>`;
+            } finally {
+                btn.innerHTML = originalBtnText;
+                btn.disabled = false;
+            }
+        });
+
+        function renderTables(data) {
+            const resultDiv = document.getElementById('result');
+            const easyApply = data.easy_apply_candidates || [];
+            const others = data.other_jobs || [];
+
+            currentEasyApplyJobs = easyApply; // Store for application
+
+            if (easyApply.length === 0 && others.length === 0) {
+                resultDiv.innerHTML = '<p style="text-align:center; padding: 2rem;">No jobs found matching your criteria.</p>';
+                return;
+            }
+
+            let html = '<div class="results-grid">';
+
+            // 1. Easy Apply Column
+            html += '<div class="result-column">';
+            html += `<h3 style="color: #818cf8; margin-bottom: 0.5rem;">⚡ Easy Apply Candidates (${easyApply.length})</h3>`;
+
+            if (easyApply.length > 0) {
+                html += `<table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;"><input type="checkbox" id="selectAll" onclick="toggleAll(this)"></th>
+                                    <th>Job Title</th>
+                                    <th>Company</th>
+                                    <th>Package</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+                easyApply.forEach((job, index) => {
+                    html += `<tr>
+                                <td style="text-align: center;"><input type="checkbox" class="job-check" value="${index}"></td>
+                                <td>
+                                    <a href="${job.url}" target="_blank" style="font-weight:bold;">${job.title}</a><br>
+                                    <span style="font-size:0.8em; opacity:0.7">${job.location} · ${job.experience}</span>
+                                </td>
+                                <td>${job.company}</td>
+                                <td style="color: #34d399;">${job.package || 'ND'}</td>
+                                <td style="font-size:0.8em">${job.posted_date || 'N/A'}</td>
+                             </tr>`;
+                });
+                html += `</tbody></table>`;
+                html += `<button id="applyBtn" onclick="applySelected()" style="background: #10b981; margin-top: auto; width: 100%;">✅ Apply Selected</button>`;
+            } else {
+                html += '<p style="text-align:center; padding:2rem; opacity:0.5;">No Easy Apply jobs found.</p>';
+            }
+            html += '</div>'; // End column 1
+
+            // 2. Other Jobs Column
+            html += '<div class="result-column">';
+            html += `<h3 style="color: #94a3b8; margin-bottom: 0.5rem;">🏢 Website Apply (${others.length})</h3>`;
+
+            if (others.length > 0) {
+                html += `<table>
+                            <thead>
+                                <tr>
+                                    <th>Job Title</th>
+                                    <th>Company</th>
+                                    <th>Package</th>
+                                    <th>Date</th>
+                                    <th>Link</th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+                others.forEach(job => {
+                    html += `<tr>
+                                <td>
+                                    <span style="font-weight:bold; color: #cbd5e1;">${job.title}</span><br>
+                                    <span style="font-size:0.8em; opacity:0.7">${job.location} · ${job.experience}</span>
+                                </td>
+                                <td>${job.company}</td>
+                                <td style="color: #34d399;">${job.package || 'ND'}</td>
+                                <td style="font-size:0.8em">${job.posted_date || 'N/A'}</td>
+                                <td><a href="${job.url}" target="_blank">Visit</a></td>
+                             </tr>`;
+                });
+                html += `</tbody></table>`;
+            } else {
+                html += '<p style="text-align:center; padding:2rem; opacity:0.5;">No Website jobs found.</p>';
+            }
+            html += '</div>'; // End column 2
+
+            html += '</div>'; // End grid
+
+            resultDiv.innerHTML = html;
+        }
+
+        function toggleAll(source) {
+            checkboxes = document.getElementsByClassName('job-check');
+            for (var i = 0, n = checkboxes.length; i < n; i++) {
+                checkboxes[i].checked = source.checked;
+            }
+        }
+
+        async function applySelected() {
+            const resultDiv = document.getElementById('result');
+            const selectedIndices = Array.from(document.querySelectorAll('.job-check:checked')).map(cb => parseInt(cb.value));
+
+            if (selectedIndices.length === 0) {
+                alert("Please select at least one job.");
+                return;
+            }
+
+            const jobsToApply = selectedIndices.map(i => currentEasyApplyJobs[i]);
+            const applyBtn = document.getElementById('applyBtn');
+            const originalText = applyBtn.innerHTML;
+
+            applyBtn.disabled = true;
+            applyBtn.innerHTML = '<div class="loading-spinner"></div> Applying...';
+
+            // Show status message
+            const statusDiv = document.createElement('div');
+            statusDiv.style.marginTop = '1rem';
+            statusDiv.style.padding = '1rem';
+            statusDiv.style.background = 'rgba(16, 185, 129, 0.2)';
+            statusDiv.style.borderRadius = '8px';
+            statusDiv.innerHTML = "Starting automated application in a visible browser window...";
+            resultDiv.insertBefore(statusDiv, applyBtn.nextSibling);
+
+            try {
+                const response = await fetch('/apply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jobs: jobsToApply
+                    }) // Credentials handled by backend env vars
+                });
+
+                const result = await response.json();
+
+                if (result.status === "success") {
+                    statusDiv.innerHTML = `✅ Successfully processed ${result.applied_count} jobs! Details logged to Database.`;
+                } else {
+                    statusDiv.innerHTML = `❌ Error: ${result.message}`;
+                    statusDiv.style.background = 'rgba(239, 68, 68, 0.2)';
+                }
+
+            } catch (error) {
+                statusDiv.innerHTML = `❌ Network Error: ${error.message}`;
+            } finally {
+                applyBtn.disabled = false;
+                applyBtn.innerHTML = originalText;
+            }
+        }
+    </script>
+</body>
+
+</html>
